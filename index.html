@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AssetVault — IT Asset Management System</title>
+  <link rel="stylesheet" href="styles.css">
+  
+</head>
+<body>
+
+  <div id="av-loader">
+    <div class="sidebar__logo-icon">🏛️</div>
+    <div class="av-loader__brand">Asset<span>Vault</span></div>
+    <div class="av-loader__ring"></div>
+    <div class="av-loader__text">Loading...</div>
+  </div>
+
+
+<!-- ── TOAST ───────────────────────────────────────────────── -->
+<div id="toast-container"></div>
+
+<!-- ── CONFIRM MODAL ───────────────────────────────────────── -->
+<div class="modal-overlay" id="confirm-modal">
+  <div class="modal modal--sm">
+    <div class="modal__head">
+      <h3>⚠️ Confirm Action</h3>
+      <button class="modal__close" onclick="closeModal('confirm-modal')">✕</button>
+    </div>
+    <div class="modal__body" style="text-align:center;padding:28px 24px">
+      <p style="font-size:14px;color:var(--ink2)" id="confirm-msg">Are you sure?</p>
+    </div>
+    <div class="modal__foot">
+      <button class="btn btn--ghost" id="confirm-no">Cancel</button>
+      <button class="btn btn--danger" id="confirm-yes">Yes, Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── ASSET FORM MODAL ─────────────────────────────────────── -->
+<div class="modal-overlay" id="asset-modal">
+  <div class="modal">
+    <div class="modal__head">
+      <h3 id="modal-title">Add New Asset</h3>
+      <button class="modal__close" onclick="closeModal('asset-modal')">✕</button>
+    </div>
+    <div class="modal__body">
+      <form id="asset-form" autocomplete="off">
+        <div class="form-grid">
+          <div class="form-section-title">📋 Asset Information</div>
+
+          <div class="form-group">
+            <label class="form-label">Asset Name <span style="color:var(--red)">*</span></label>
+            <input class="form-input" name="name" type="text" placeholder="e.g. Dell Latitude 5520" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Category / Type <span style="color:var(--red)">*</span></label>
+            <select class="form-select" name="category" required>
+              <option value="">Select category…</option>
+              <option>Laptop</option><option>Desktop</option><option>Monitor</option>
+              <option>Printer</option><option>Router</option><option>Switch</option>
+              <option>Server</option><option>UPS</option><option>Keyboard</option>
+              <option>Mouse</option><option>Webcam</option><option>Phone</option>
+              <option>Tablet</option><option>Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Serial Number</label>
+            <input class="form-input" name="serial_number" type="text" placeholder="e.g. SN-2024-00192">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Asset Status <span style="color:var(--red)">*</span></label>
+            <select class="form-select" name="status" required>
+              <option value="Available">Available</option>
+              <option value="Assigned">Assigned</option>
+              <option value="Under Maintenance">Under Maintenance</option>
+              <option value="Retired">Retired</option>
+              <option value="Reserved">Reserved</option>
+            </select>
+          </div>
+
+          <div class="form-section-title" style="margin-top:4px">📍 Assignment & Location</div>
+
+          <div class="form-group">
+            <label class="form-label">Assigned User / Department</label>
+            <input class="form-input" name="assigned_to" type="text" placeholder="e.g. Jane Mwangi / IT Dept">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Location</label>
+            <input class="form-input" name="location" type="text" placeholder="e.g. Floor 2, Room 201">
+          </div>
+
+          <div class="form-section-title" style="margin-top:4px">📅 Dates & Warranty</div>
+
+          <div class="form-group">
+            <label class="form-label">Purchase Date</label>
+            <input class="form-input" name="purchase_date" type="date">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Warranty Expiry Date</label>
+            <input class="form-input" name="warranty_date" type="date">
+          </div>
+
+          <div class="form-group form-group--full">
+            <label class="form-label">Additional Notes</label>
+            <textarea class="form-textarea" name="notes" placeholder="Any additional information…"></textarea>
+          </div>
+        </div>
+      </form>
+    </div>
+    <div class="modal__foot">
+      <button class="btn btn--ghost" onclick="closeModal('asset-modal')">Cancel</button>
+      <button class="btn btn--primary" id="save-btn" onclick="handleSaveAsset()">💾 Save Asset</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── DETAIL MODAL ─────────────────────────────────────────── -->
+<div class="modal-overlay" id="detail-modal">
+  <div class="modal">
+    <div class="modal__head">
+      <h3>Asset Details</h3>
+      <button class="modal__close" onclick="closeModal('detail-modal')">✕</button>
+    </div>
+    <div class="modal__body" id="detail-body"></div>
+    <div class="modal__foot">
+      <button class="btn btn--ghost" onclick="closeModal('detail-modal')">Close</button>
+      <button class="btn btn--primary" id="detail-edit-btn">✏️ Edit Asset</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── MAINTENANCE HISTORY MODAL ────────────────────────────── -->
+<div class="modal-overlay" id="maint-modal">
+  <div class="modal">
+    <div class="modal__head">
+      <h3>🔧 Maintenance History</h3>
+      <button class="modal__close" onclick="closeModal('maint-modal')">✕</button>
+    </div>
+    <div class="modal__body">
+      <div id="maint-history-list" style="margin-bottom:20px"></div>
+
+      <div style="background:var(--surface2);border-radius:var(--radius);padding:16px 18px;border:1px solid var(--border)">
+        <p class="form-section-title" style="font-size:14px;margin-bottom:12px">Add New Record</p>
+        <form id="maint-form">
+          <div class="form-grid">
+            <div class="form-group form-group--full">
+              <label class="form-label">Description <span style="color:var(--red)">*</span></label>
+              <textarea class="form-textarea" name="description" placeholder="What was done?" required style="min-height:60px"></textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Performed By</label>
+              <input class="form-input" name="performed_by" type="text" placeholder="Technician name">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Date</label>
+              <input class="form-input" name="date" type="date">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Cost (KES)</label>
+              <input class="form-input" name="cost" type="number" placeholder="0.00" step="0.01">
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div class="modal__foot">
+      <button class="btn btn--ghost" onclick="closeModal('maint-modal')">Close</button>
+      <button class="btn btn--primary" onclick="handleAddMaintRecord()">+ Add Record</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── APP SHELL ────────────────────────────────────────────── -->
+<div id="app">
+
+  <!-- SIDEBAR -->
+  <nav id="sidebar">
+    <div class="sidebar__logo">
+      <div class="sidebar__logo-mark">
+        <div class="sidebar__logo-icon">🏛️</div>
+        <h1>Asset<span>Vault</span></h1>
+      </div>
+      <p>Asset Management System</p>
+    </div>
+
+    <div class="sidebar__section">
+      <div class="sidebar__label">Main Menu</div>
+      <div class="nav-item active" data-view="dashboard">
+        <span class="nav-item__icon">📊</span> Dashboard
+      </div>
+      <div class="nav-item" data-view="assets">
+        <span class="nav-item__icon">🗃️</span> All Assets
+        <span class="nav-item__badge" id="nav-total">—</span>
+      </div>
+      <div class="nav-item" data-view="assigned">
+        <span class="nav-item__icon">👤</span> Assigned
+      </div>
+      <div class="nav-item" data-view="maintenance">
+        <span class="nav-item__icon">🔧</span> Maintenance
+      </div>
+      <div class="nav-item" data-view="warranty">
+        <span class="nav-item__icon">🛡️</span> Warranty Alerts
+      </div>
+    </div>
+
+    <div class="sidebar__section">
+      <div class="sidebar__label">System</div>
+      <div class="nav-item" onclick="openAddModal()">
+        <span class="nav-item__icon">＋</span> Add Asset
+      </div>
+      <div class="nav-item" onclick="handleExportCSV()">
+        <span class="nav-item__icon">📤</span> Export Spreadsheet
+      </div>
+      <div class="nav-item" onclick="handleSignOut()">
+        <span class="nav-item__icon">
+<svg xmlns="http://www.w3.org/2000/svg"
+viewBox="0 0 24 24" fill="none" stroke="currentColor"stroke-width="2" 
+stroke-linecap="round" stroke-linejoin="round" 
+class="lucide lucide-log-out-icon lucide-log-out">
+<path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>
+<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+</svg></span>Sign out
+      </div>
+     
+    </div>
+
+   
+  </nav>
+
+  <!-- MAIN -->
+  <main id="main">
+
+    <!-- TOPBAR -->
+    <div id="topbar">
+      <div class="topbar__left">
+        <h2 id="topbar-title">Dashboard</h2>
+        <p id="topbar-sub">Overview of all company IT assets</p>
+      </div>
+      <div class="topbar__right">
+        <button class="btn btn--ghost btn--sm" onclick="handleExportCSV()">📤 Export spreadsheet</button>
+        <button class="btn btn--primary" onclick="openAddModal()">＋ Add Asset</button>
+      </div>
+    </div>
+
+    <!-- CONTENT -->
+    <div id="content">
+
+      <!-- ── DASHBOARD ──────────────────────────────────── -->
+      <div class="view active" id="view-dashboard">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-card__accent" style="background:var(--blue)"></div>
+            <div class="stat-card__icon" style="background:var(--blue-lt)">📦</div>
+            <div class="stat-card__label">Total Assets</div>
+            <div class="stat-card__value" id="s-total">—</div>
+            <div class="stat-card__sub">All registered equipment</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card__accent" style="background:var(--green)"></div>
+            <div class="stat-card__icon" style="background:var(--green-lt)">✅</div>
+            <div class="stat-card__label">Available</div>
+            <div class="stat-card__value" id="s-available">—</div>
+            <div class="stat-card__sub">Ready to be assigned</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card__accent" style="background:var(--blue)"></div>
+            <div class="stat-card__icon" style="background:var(--blue-lt)">👤</div>
+            <div class="stat-card__label">Assigned</div>
+            <div class="stat-card__value" id="s-assigned">—</div>
+            <div class="stat-card__sub">Currently in use</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card__accent" style="background:var(--yellow)"></div>
+            <div class="stat-card__icon" style="background:var(--yellow-lt)">🔧</div>
+            <div class="stat-card__label">Maintenance</div>
+            <div class="stat-card__value" id="s-maintenance">—</div>
+            <div class="stat-card__sub">Under repair / servicing</div>
+          </div>
+        </div>
+
+        <div class="dash-bottom">
+          <div class="dash-card">
+            <div class="dash-card__head">
+              <span class="dash-card__title">Recent Assets</span>
+              <button class="btn btn--ghost btn--sm" onclick="switchView('assets')">View All →</button>
+            </div>
+            <div class="dash-card__body" id="recent-assets-list">
+              <div class="empty-state"><div class="empty-state__icon">📭</div><p>Loading…</p></div>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:20px">
+            <div class="dash-card">
+              <div class="dash-card__head"><span class="dash-card__title">By Status</span></div>
+              <div class="dash-card__body">
+                <ul class="status-breakdown" id="status-breakdown"></ul>
+              </div>
+            </div>
+            <div class="dash-card">
+              <div class="dash-card__head"><span class="dash-card__title">Top Categories</span></div>
+              <div class="dash-card__body" id="category-bars"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── ALL ASSETS ─────────────────────────────────── -->
+      <div class="view" id="view-assets">
+        <div class="search-row">
+          <div class="search-wrap">
+            <span class="search-wrap__icon">🔍</span>
+            <input type="text" id="search-input" placeholder="Search by name, serial, user, location…" oninput="handleSearch()">
+          </div>
+          <select class="filter-sel" id="filter-category" onchange="handleSearch()">
+            <option value="">All Categories</option>
+            <option>Laptop</option><option>Desktop</option><option>Monitor</option>
+            <option>Printer</option><option>Router</option><option>Switch</option>
+            <option>Server</option><option>UPS</option><option>Other</option>
+          </select>
+          <select class="filter-sel" id="filter-status" onchange="handleSearch()">
+            <option value="">All Statuses</option>
+            <option>Available</option><option>Assigned</option>
+            <option>Under Maintenance</option><option>Retired</option><option>Reserved</option>
+          </select>
+        </div>
+        <div class="table-card">
+          <div class="table-card__header">
+            <span class="table-card__title">Asset Inventory</span>
+            <span class="table-card__count" id="tbl-count">— records</span>
+          </div>
+          <div style="overflow-x:auto">
+            <table class="tbl">
+              <thead>
+                <tr>
+                  <th>ID</th><th>Asset Name</th><th>Category</th>
+                  <th>Serial No.</th><th>Assigned To</th><th>Status</th>
+                  <th>Location</th><th>Warranty</th><th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="assets-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── ASSIGNED ───────────────────────────────────── -->
+      <div class="view" id="view-assigned">
+        <div class="table-card">
+          <div class="table-card__header">
+            <span class="table-card__title">Assigned Assets</span>
+            <span class="table-card__count" id="assigned-count">— records</span>
+          </div>
+          <div style="overflow-x:auto">
+            <table class="tbl">
+              <thead>
+                <tr><th>ID</th><th>Name</th><th>Category</th><th>Assigned To</th><th>Location</th><th>Purchase Date</th><th>Warranty</th><th>Actions</th></tr>
+              </thead>
+              <tbody id="assigned-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── MAINTENANCE ────────────────────────────────── -->
+      <div class="view" id="view-maintenance">
+        <div class="table-card">
+          <div class="table-card__header">
+            <span class="table-card__title">Under Maintenance</span>
+            <span class="table-card__count" id="maint-count">— records</span>
+          </div>
+          <div style="overflow-x:auto">
+            <table class="tbl">
+              <thead>
+                <tr><th>ID</th><th>Name</th><th>Category</th><th>Serial No.</th><th>Location</th><th>Notes</th><th>Actions</th></tr>
+              </thead>
+              <tbody id="maint-tbody"></tbody>
+            </table>
+          
+          </div>
+        </div>
+      </div>
+
+      <!-- ── WARRANTY ALERTS ────────────────────────────── -->
+      <div class="view" id="view-warranty">
+        <div class="warning-banner">
+          ⚠️ Assets whose warranty expires within <strong>180 days</strong> or has already expired are shown below.
+        </div>
+        <div id="warranty-list">
+          <div class="empty-state"><div class="empty-state__icon">🛡️</div><p>Loading…</p></div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </main>
+</div><!-- /app -->
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script> 
+  <script src="supabase.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+
+  <script src="app.js"></script>
+  <script src="signin.js"></script>
+  <script>
+    window.addEventListener('load', () => {
+      const loader = document.getElementById('av-loader');
+      if (loader) {
+        // Change 2500 to however many milliseconds you want
+        setTimeout(() => {
+          loader.classList.add('hidden');
+          setTimeout(() => loader.remove(), 450);
+        }, 1000); // 1 second minimum display time
+      }
+    });
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In</title>
+    <link rel="stylesheet" href="signin.css">
+</head>
+<body>
+    <div class="sidebar__logo">
+        <div class="sidebar__logo-mark">
+          <div class="sidebar__logo-icon">🏛️</div>
+          <h1>Asset<span>Vault</span></h1>
+        </div>
+      </div>
+
+    <div class="signup-container">
+        <form onsubmit="handleSignIn(event)">
+            <h1>Sign In</h1>
+            <br><br>
+            <div class="Input-box">
+                <label for="loginUser">Username:</label>
+                <input type="text" id="loginUser" minlength="6" maxlength="10" placeholder="Mark-0shel" required>
+            </div>
+            <br>
+            <div class="Input-boxpass">
+                <label for="loginPass">Password:</label>
+                <input type="password" id="loginPass" minlength="6" maxlength="20" required>
+            </div>
+            <div class="showpass">
+                <input type="checkbox" onclick="togglePassword('loginPass')" id="showPassCheck">
+                <label for="showPassCheck" class="showpas">show</label>
+            </div>
+            <div class="button">
+                <button type="submit">Sign in</button>
+            </div>
+            <div class="account"><a href="signup.html">I don't have an account</a></div>
+        </form>
+    </div>
+
+    <!--
+        SCRIPT ORDER — same rule applies here:
+        1. Supabase CDN  — exposes window.supabase as the library
+        2. supabase.js   — creates the actual client
+        3. signin.js     — can now safely use supabase.from(...)
+        (no intlTelInput needed on this page)
+    -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase.js"></script>
+    <script src="signin.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,152 @@
+
+
+
+body{
+    background-image: url('conny-schneider-xuTJZ7uD7PI-unsplash.jpg');
+    display: flex;
+    background-size: cover;
+    backdrop-filter: blur(3px);
+    justify-content: center; /* Horizontally center */
+    align-items: center; /* Vertically center */
+    min-height: 100vh; /* Ensure full viewport height */
+    margin: 0; /* Remove default margins */
+    font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+}
+
+.signup-container{
+    background-color: #041e67cc;
+    width: 500px;
+    display:grid;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0px 10px 20px rgba(0, 0, 0, 0.3);
+    color: hsl(0, 0%, 100%);
+    
+}
+.signup-container h1 {
+    text-align: center;
+   
+}
+
+/*password*/
+.Input-boxpass{
+     display: grid;
+    grid-template-columns: 2fr 4fr;
+    font-size: 16px;
+    align-items: center;
+   
+}
+.showpass{
+    margin-bottom: 20px;
+    font-size: 16px;
+    display: flex;
+    justify-content: end;    
+}
+#showpas:hover{ 
+  cursor: pointer;
+}
+.showpas:hover{
+    cursor: pointer;
+    color: hsl(188, 100%, 50%);
+    transition: 0.5s;
+}
+#showpas1:hover{
+    cursor: pointer;
+}
+/*input boxes*/
+label {
+    cursor: pointer;
+    display: block;
+    margin-bottom: 5px;
+}
+.Input-box{
+    display: grid;
+    font-size: 16px;
+    margin-bottom: 15px;   
+    grid-template-columns: 1fr 3fr;
+}
+.Input-boxtel{
+    display: grid;
+    grid-template-columns: 1fr 3fr;
+    margin-bottom: 15px;
+    font-size: 16px;
+    align-items: center;
+}
+input[type="text"],
+input[type="email"],
+input[type="tel"],
+input[type="password"] 
+{
+    font-size: 14px;
+    width: 100%;
+    padding: 10px;
+    border: 1px solid hsl(0, 0%, 58%);
+    border-radius: 4px;
+    box-sizing: border-box;
+}
+
+input::placeholder{
+    font-size: 14px;
+}
+
+.button{
+    text-align: center;
+}
+button {
+    font-size: 18px;
+    background-color:  hsl(221, 87%, 50%);
+    color: rgb(255, 255, 255);
+    padding: 10px 15px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    width: 50%;
+    margin-bottom: 10px;
+}
+
+button:hover {
+    transition: 0.5s;
+    background-color: hsl(214, 95%, 43%);
+    color: hsl(158, 100%, 54%);
+}
+
+.account{
+    text-align: center;
+  }
+  .account a {
+    text-decoration: underline;
+    color: hsl(0, 0%, 96%);
+    font-size: 15px;
+  }
+  .account a:hover{
+    color: hsl(188, 100%, 50%);
+    font-size: 15px;
+    transition: 0.5s;
+  }
+
+
+/* Customizing the hover effect on the dropdown */
+.iti__country:hover {
+    background-color: #f0f0f0;
+}
+
+/* Styling the input when it's focused */
+.iti input:focus {
+    border-color: #007bff;
+    outline: none;
+    box-shadow: 0 0 5px rgba(0, 123, 255, 0.5);
+}
+
+/* Styling the selected flag area */
+.iti__selected-flag {
+    background-color: transparent !important;
+    border-radius: 6px 0 0 6px;
+}
+.iti input {
+    font-size: 14px;
+    width: 100%;
+    padding: 10px;
+    border: 1px solid hsl(0, 0%, 58%);
+    border-radius: 4px;
+    box-sizing: border-box;
+}
